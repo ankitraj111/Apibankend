@@ -1,0 +1,214 @@
+Theek 👍
+Ab main DATABASE use karke (PostgreSQL) JSP + JS + Bootstrap ka REAL & PRACTICAL solution bata raha hoon.
+Ye offline (local DB) hoga — production-type approach.
+
+
+---
+
+🔁 FLOW (Simple samjho)
+
+1. Mission click → Bootstrap modal open
+
+
+2. Ship dropdown → DB se load (JSP)
+
+
+3. Ship select → JavaScript onchange
+
+
+4. Hidden data attributes se
+👉 Speed & Degree automatic fill
+
+
+
+👉 Isme page reload nahi, API bhi nahi.
+
+
+---
+
+1️⃣ PostgreSQL Table
+
+CREATE TABLE ship (
+    id SERIAL PRIMARY KEY,
+    ship_name VARCHAR(100),
+    speed INT,
+    degree INT
+);
+
+INSERT INTO ship (ship_name, speed, degree)
+VALUES
+('aditiyavikrat', 30, 20),
+('vikrant', 40, 25);
+
+
+---
+
+2️⃣ JSP – Database Connection (Simple JDBC)
+
+<%@ page import="java.sql.*" %>
+
+
+---
+
+3️⃣ JSP + Bootstrap + DB (FULL WORKING)
+
+📄 mission.jsp
+
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<%@ page import="java.sql.*" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mission</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script>
+        function fillShipData(select) {
+            let speed = select.options[select.selectedIndex].getAttribute("data-speed");
+            let degree = select.options[select.selectedIndex].getAttribute("data-degree");
+
+            document.getElementById("speed").value = speed ? speed : "";
+            document.getElementById("degree").value = degree ? degree : "";
+        }
+    </script>
+</head>
+
+<body class="p-4">
+
+<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#missionModal">
+    Mission
+</button>
+
+<div class="modal fade" id="missionModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Mission Ship Details</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Ship Dropdown -->
+        <div class="mb-3">
+            <label class="form-label">Ship Name</label>
+            <select class="form-select" onchange="fillShipData(this)">
+                <option value="">Select Ship</option>
+
+                <%
+                    Connection con = null;
+                    Statement st = null;
+                    ResultSet rs = null;
+
+                    try {
+                        Class.forName("org.postgresql.Driver");
+                        con = DriverManager.getConnection(
+                            "jdbc:postgresql://localhost:5432/yourdb",
+                            "postgres",
+                            "password"
+                        );
+
+                        st = con.createStatement();
+                        rs = st.executeQuery("SELECT * FROM ship");
+
+                        while(rs.next()) {
+                %>
+                    <option
+                        value="<%= rs.getString("ship_name") %>"
+                        data-speed="<%= rs.getInt("speed") %>"
+                        data-degree="<%= rs.getInt("degree") %>">
+                        <%= rs.getString("ship_name") %>
+                    </option>
+                <%
+                        }
+                    } catch(Exception e) {
+                        e.printStackTrace();
+                    }
+                %>
+
+            </select>
+        </div>
+
+        <!-- Speed -->
+        <div class="mb-3">
+            <label class="form-label">Speed</label>
+            <input type="text" id="speed" class="form-control" readonly>
+        </div>
+
+        <!-- Degree -->
+        <div class="mb-3">
+            <label class="form-label">Degree</label>
+            <input type="text" id="degree" class="form-control" readonly>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+
+
+---
+
+✅ RESULT (CONFIRM)
+
+✔️ DB se ship load
+✔️ aditiyavikrat select
+✔️ Speed = 30
+✔️ Degree = 20
+✔️ Automatic fill
+✔️ No backend API needed
+
+
+---
+
+🧠 WHY THIS IS BEST
+
+Fast (no fetch)
+
+Offline DB
+
+Clean UI
+
+DRDO-type internal apps me common
+
+Future me Spring Boot me easily migrate
+
+
+
+---
+
+⚠️ IMPORTANT
+
+PostgreSQL JDBC driver jar WEB-INF/lib me hona chahiye
+
+DB name / password apna daalna
+
+
+
+---
+
+Agar chaho to main:
+
+DAO pattern version
+
+Spring Boot migration
+
+Error fix
+
+Same page submit + save mission
+
+
+sab bana dunga 👍
+Bas bolo next kya chahiye 🔥
