@@ -1,0 +1,193 @@
+Samajh gaya 👍
+Tum Mission → Ship select → auto Speed & Degree fill karna chahte ho.
+
+Main simple + practical way bata raha hoon jo JSP + JS + Spring Boot + PostgreSQL ke saath best practice hai.
+
+
+---
+
+🔹 Overall Flow (IMPORTANT)
+
+1. Database → Ship ka data (name, speed, degree)
+
+
+2. Spring Boot Backend → API banegi jo ship name se data degi
+
+
+3. JSP + JS → Ship select karte hi API call hogi
+
+
+4. Auto-fill → Speed & Degree fields fill ho jayenge
+
+
+
+
+---
+
+1️⃣ PostgreSQL Database Design
+
+CREATE TABLE ship (
+    id SERIAL PRIMARY KEY,
+    ship_name VARCHAR(100) UNIQUE,
+    speed INT,
+    degree INT
+);
+
+INSERT INTO ship (ship_name, speed, degree)
+VALUES ('aditiyavikrat', 30, 20);
+
+
+---
+
+2️⃣ Spring Boot – Entity
+
+@Entity
+@Table(name = "ship")
+public class Ship {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String shipName;
+    private int speed;
+    private int degree;
+
+    // getters & setters
+}
+
+
+---
+
+3️⃣ Repository
+
+@Repository
+public interface ShipRepository extends JpaRepository<Ship, Long> {
+
+    Ship findByShipName(String shipName);
+}
+
+
+---
+
+4️⃣ Service (Optional but recommended)
+
+@Service
+public class ShipService {
+
+    @Autowired
+    private ShipRepository shipRepository;
+
+    public Ship getShipByName(String name) {
+        return shipRepository.findByShipName(name);
+    }
+}
+
+
+---
+
+5️⃣ Controller (MOST IMPORTANT)
+
+@RestController
+@RequestMapping("/api/ship")
+public class ShipController {
+
+    @Autowired
+    private ShipService shipService;
+
+    @GetMapping("/{name}")
+    public Ship getShip(@PathVariable String name) {
+        return shipService.getShipByName(name);
+    }
+}
+
+👉 Ye API ban gayi:
+
+GET http://localhost:8080/api/ship/aditiyavikrat
+
+Response:
+
+{
+  "shipName": "aditiyavikrat",
+  "speed": 30,
+  "degree": 20
+}
+
+
+---
+
+6️⃣ JSP (Dropdown + Inputs)
+
+<select id="shipName" class="form-control" onchange="loadShipData()">
+    <option value="">Select Ship</option>
+    <option value="aditiyavikrat">Aditiya Vikrat</option>
+</select>
+
+<input type="text" id="speed" class="form-control" placeholder="Speed" readonly>
+<input type="text" id="degree" class="form-control" placeholder="Degree" readonly>
+
+
+---
+
+7️⃣ JavaScript (AUTO FILL LOGIC)
+
+<script>
+function loadShipData() {
+    let shipName = document.getElementById("shipName").value;
+
+    if(shipName === "") {
+        document.getElementById("speed").value = "";
+        document.getElementById("degree").value = "";
+        return;
+    }
+
+    fetch(`/api/ship/${shipName}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("speed").value = data.speed;
+            document.getElementById("degree").value = data.degree;
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+}
+</script>
+
+
+---
+
+✅ Final Result
+
+✔️ Mission option pe box open
+✔️ Ship dropdown se aditiyavikrat select
+✔️ Speed = 30
+✔️ Degree = 20
+✔️ Automatically fill ✔️
+
+
+---
+
+💡 Pro Tip (DRDO-level Clean Design)
+
+Ship list bhi API se load karo (hardcode mat rakho)
+
+Validation lagao (null check)
+
+Future mein multiple ships add easy ho jayega
+
+
+
+---
+
+Agar chaho to main:
+
+✔️ Complete project structure
+
+✔️ AJAX (jQuery) version
+
+✔️ Modal (Bootstrap box)
+
+✔️ Multiple ships ka example
+
+
+Bas bolo 👍
